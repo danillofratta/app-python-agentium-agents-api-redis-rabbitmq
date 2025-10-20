@@ -2,3 +2,7 @@ node_modules
 __pycache__
 .env
 *.pyc
+*.py linguist-detectable=true
+*.js linguist-detectable=false
+
+
