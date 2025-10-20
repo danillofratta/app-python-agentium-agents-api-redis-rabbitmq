@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: agentium_postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: agentium
+    ports: ['5432:5432']
+    volumes: ['pgdata:/var/lib/postgresql/data']                      
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: agentium_rabbitmq
+    ports: ['5672:5672','15672:15672']
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+
+  redis:
+    image: redis:7
+    container_name: agentium_redi
+    ports: 
+      - '6379:6379'
+
+  api:
+    build: ./api
+    container_name: agentium_api    
+    depends_on: ['postgres','rabbitmq','redis']
+    ports: 
+      - '8000:8000'
+    environment:
+      DATABASE_URL: postgresql://admin:root@agentium_postgres:5432/agentium
+      RABBIT_URL: amqp://guest:guest@agentium_rabbitmq/
+      REDIS_HOST: agentium_redis
+      REDIS_PORT: 6379
+    volumes:
+      - ./api:/app
+
+  worker_categorizer:
+    container_name: agentium_worker_categorizer
+    build: ./workers/categorizer
+    depends_on: ['rabbitmq','postgres','redis']
+    environment:
+      RABBIT_URL: amqp://guest:guest@rabbitmq/
+    volumes:
+      - ./workers/categorizer:/app
+
+  web:
+    build: ./web
+    container_name: agentium_web    
+    ports: 
+      - '3000:3000'
+    depends_on: ['api']
+
+volumes:
+  pgdata:

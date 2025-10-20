@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+aio_pika
+asyncpg
+pydantic
+redis[asyncio]
+python-dotenv
+

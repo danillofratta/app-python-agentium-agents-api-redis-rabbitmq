@@ -1,0 +1,8 @@
+{
+  "/_app": "pages/_app.js",
+  "/_error": "pages/_error.js",
+  "/_document": "pages/_document.js",
+  "/task/listsocket": "pages/task/listsocket.js",
+  "/": "pages/index.js",
+  "/task/listredis": "pages/task/listredis.js"
+}
